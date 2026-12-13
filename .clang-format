@@ -1,0 +1,57 @@
+# Minimal, close-to-kernel .clang-format (works well for C/C23)
+# Notes:
+# - Kernel prefers 80 columns and tabs for indentation.
+# - Function opening brace on the next line; control statements keep brace on same line.
+# - This file aims for consistency; the kernel style guide has nuances clang-format can’t fully encode.
+
+BasedOnStyle: LLVM
+
+# Line width & indentation (tabs)
+ColumnLimit: 80
+UseTab: Always
+IndentWidth: 8
+TabWidth: 8
+ContinuationIndentWidth: 8
+
+# Braces
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true          # int func()\n{\n  ...\n}
+  AfterControlStatement: false # if (cond) {\n  ...\n}
+  BeforeElse: false
+  BeforeWhile: false
+
+# Spaces
+SpaceBeforeParens: ControlStatements  # if (x) but foo(x)
+
+# Pointers
+DerivePointerAlignment: false
+PointerAlignment: Right               # int *p;
+
+# Indentation details
+IndentCaseLabels: true
+IndentGotoLabels: false
+IndentPPDirectives: None
+IndentExternBlock: NoIndent
+
+# Wrapping / bin packing
+BinPackParameters: false
+BinPackArguments: false
+AllowAllArgumentsOnNextLine: false
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+
+# Alignment (keep things simple)
+AlignAfterOpenBracket: DontAlign
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignOperands: false
+AlignTrailingComments: false
+
+# Includes & comments
+SortIncludes: false
+IncludeBlocks: Preserve
+ReflowComments: false
+KeepEmptyLinesAtTheStartOfBlocks: false
+

@@ -1,0 +1,6 @@
+-pedantic
+-D_GNU_SOURCE
+-std=c2x
+-Wfloat-conversion
+-Wimplicit-fallthrough
+-Wextra
