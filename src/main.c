@@ -47,13 +47,13 @@ static void print_filename(const char *path)
 	printf(RESET);
 }
 
-static int cat(const char *path, int exit_status)
+static int cat(const char *path)
 {
 	FILE *fp = fopen(path, "r");
 	if (fp == nullptr) {
 		perror(path);
 		// we try to continue with the other files
-		return exit_status;
+		return EXIT_FAILURE;
 	}
 	// print the filename with its full path as seen in the command
 	// line argument.
@@ -68,9 +68,9 @@ static int cat(const char *path, int exit_status)
 
 	if (fclose(fp) == EOF) {
 		perror(path);
-		return exit_status;
+		return EXIT_FAILURE;
 	}
-	return exit_status;
+	return EXIT_SUCCESS;
 }
 
 int walkdir(const char *path)
@@ -100,7 +100,7 @@ int walkdir(const char *path)
 			walkdir(current_entry);
 		} else {
 			// check for errors while reading file
-			if ((cat(current_entry, EXIT_SUCCESS)) == EXIT_FAILURE) {
+			if (cat(current_entry) == EXIT_FAILURE) {
 				continue;
 			}
 		}
@@ -118,13 +118,11 @@ int walkdir(const char *path)
 
 int main(int argc, char *argv[])
 {
-	int exit_status = EXIT_SUCCESS;
 	if (argc <= 1) {
 		// no arguments given (the first argument is the name of the
 		// program being executed)
 		print_usage();
-		exit_status = EXIT_FAILURE;
-		return exit_status;
+		return EXIT_FAILURE;
 	}
 
 	//skip the program name in `argc`
@@ -141,11 +139,10 @@ int main(int argc, char *argv[])
 		}
 
 		// check for errors while reading file
-		if ((cat(path, exit_status)) == EXIT_FAILURE) {
-			puts("HERE>>>>>");
+		if (cat(path) == EXIT_FAILURE) {
 			continue;
 		}
 	}
 
-	return exit_status;
+	return EXIT_SUCCESS;
 }
