@@ -18,7 +18,7 @@ elif [[ $1 == "leaks" ]]; then
   $CC $FLAGS -g build/main.o -o build/main
 
   # Run with leaks; report at program exit
-  leaks --atExit -- ./build/main
+  leaks --atExit -- ./build/main ../graphs
 else
     # Compile graph.c and create the executable (e.g., build/graph)
     gcc $FLAGS src/main.c -o build/main

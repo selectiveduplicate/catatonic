@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <dirent.h>
 
 // Macros for colors
 #define RED "\033[31m"
@@ -39,6 +40,7 @@ static void print_filename(const char *path)
 		separator[i] = '=';
 	}
 	printf(BLUE);
+	puts("\n");
 	puts(separator);
 	puts(path);
 	puts(separator);
@@ -71,6 +73,49 @@ static int cat(const char *path, int exit_status)
 	return exit_status;
 }
 
+int walkdir(const char *path)
+{
+	DIR *directory = opendir(path);
+	if (directory == nullptr) {
+		perror(path);
+		return EXIT_FAILURE;
+	}
+	struct dirent *entry;
+
+	while ((entry = readdir(directory)) != nullptr) {
+		char *current_entry = entry->d_name;
+		if ((strcmp(current_entry, ".") == 0) || (strcmp(current_entry, "..") == 0)) {
+			continue;
+		}
+		char *comb_path = (char *)malloc(1024);
+		if (comb_path) {
+			strcpy(comb_path, path);
+			comb_path[1023] = '\0';
+		}
+		strcat(comb_path, "/");
+		strcat(comb_path, entry->d_name);
+		current_entry = comb_path;
+
+		if (is_directory(current_entry)) {
+			walkdir(current_entry);
+		} else {
+			// check for errors while reading file
+			if ((cat(current_entry, EXIT_SUCCESS)) == EXIT_FAILURE) {
+				continue;
+			}
+		}
+		
+		free(comb_path);
+	}
+
+	if (closedir(directory) != 0) {
+		perror("failed to close directory");
+		return EXIT_FAILURE;
+	};
+
+	return EXIT_SUCCESS;
+}
+
 int main(int argc, char *argv[])
 {
 	int exit_status = EXIT_SUCCESS;
@@ -87,12 +132,17 @@ int main(int argc, char *argv[])
 		const char *path = argv[i];
 
 		if (is_directory(path)) {
-			puts("\nIT IS A DIRECTORY>>>>>>>");
+			int dir_status = walkdir(path);
+			if (dir_status == EXIT_FAILURE) {
+				perror(path);
+				return dir_status;
+			}
 			continue;
 		}
 
 		// check for errors while reading file
 		if ((cat(path, exit_status)) == EXIT_FAILURE) {
+			puts("HERE>>>>>");
 			continue;
 		}
 	}
