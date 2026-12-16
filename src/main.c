@@ -17,7 +17,7 @@ bool is_directory(const char *path)
 {
 	struct stat buf;
 
-	if (stat(path, &buf) == 0)  {
+	if (stat(path, &buf) == 0) {
 		if (S_ISDIR(buf.st_mode)) {
 			return true;
 		}
@@ -44,13 +44,42 @@ static void print_filename(const char *path)
 	puts(separator);
 	printf(RESET);
 }
+
+static int cat(const char *path, int exit_status)
+{
+	FILE *fp = fopen(path, "r");
+	if (fp == nullptr) {
+		perror(path);
+		// we try to continue with the other files
+		return exit_status;
+	}
+	// print the filename with its full path as seen in the command
+	// line argument.
+	// TODO: print only the filename with its extension.
+	print_filename(path);
+	// try reading the contents of the file and printing it to stdout
+	char chunk[BUFFER_SIZE] = {'\0'};
+	size_t read_items;
+	while ((read_items = fread(chunk, 1, BUFFER_SIZE, fp))) {
+		fwrite(chunk, 1, read_items, stdout);
+	}
+
+	if (fclose(fp) == EOF) {
+		perror(path);
+		return exit_status;
+	}
+	return exit_status;
+}
+
 int main(int argc, char *argv[])
 {
+	int exit_status = EXIT_SUCCESS;
 	if (argc <= 1) {
 		// no arguments given (the first argument is the name of the
 		// program being executed)
 		print_usage();
-		return EXIT_FAILURE;
+		exit_status = EXIT_FAILURE;
+		return exit_status;
 	}
 
 	//skip the program name in `argc`
@@ -62,28 +91,11 @@ int main(int argc, char *argv[])
 			continue;
 		}
 
-		FILE *fp = fopen(path, "r");
-		if (fp == nullptr) {
-			perror(path);
-			// we try to continue with the other files
+		// check for errors while reading file
+		if ((cat(path, exit_status)) == EXIT_FAILURE) {
 			continue;
-		}
-		// print the filename with its full path as seen in the command
-		// line argument.
-		// TODO: print only the filename with its extension.
-		print_filename(path);
-		// try reading the contents of the file and printing it to stdout
-		char chunk[BUFFER_SIZE] = {'\0'};
-		size_t read_items;
-		while ((read_items = fread(chunk, 1, BUFFER_SIZE, fp))) {
-			fwrite(chunk, 1, read_items, stdout);
-		}
-
-		if (fclose(fp) == EOF) {
-			perror(path);
-			return EXIT_FAILURE;
 		}
 	}
 
-	return EXIT_SUCCESS;
+	return exit_status;
 }
