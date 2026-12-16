@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 // Macros for colors
 #define RED "\033[31m"
@@ -11,6 +12,18 @@
 
 // Buffer size to store file content
 #define BUFFER_SIZE 1024
+
+bool is_directory(const char *path)
+{
+	struct stat buf;
+
+	if (stat(path, &buf) == 0)  {
+		if (S_ISDIR(buf.st_mode)) {
+			return true;
+		}
+	}
+	return false;
+}
 
 static void print_usage()
 {
@@ -44,6 +57,11 @@ int main(int argc, char *argv[])
 	for (int i = 1; i < argc; i++) {
 		const char *path = argv[i];
 
+		if (is_directory(path)) {
+			puts("\nIT IS A DIRECTORY>>>>>>>");
+			continue;
+		}
+
 		FILE *fp = fopen(path, "r");
 		if (fp == nullptr) {
 			perror(path);
@@ -58,7 +76,7 @@ int main(int argc, char *argv[])
 		char chunk[BUFFER_SIZE] = {'\0'};
 		size_t read_items;
 		while ((read_items = fread(chunk, 1, BUFFER_SIZE, fp))) {
-			fwrite(chunk, 1, BUFFER_SIZE, stdout);
+			fwrite(chunk, 1, read_items, stdout);
 		}
 
 		if (fclose(fp) == EOF) {
