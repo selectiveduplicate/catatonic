@@ -39,8 +39,8 @@ static void print_filename(const char *path)
 	for (int i = 0; i < len; i++) {
 		separator[i] = '=';
 	}
-	printf(BLUE);
 	puts("\n");
+	printf(GREEN);
 	puts(separator);
 	puts(path);
 	puts(separator);
