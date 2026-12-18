@@ -73,6 +73,21 @@ static int cat(const char *path)
 	return EXIT_SUCCESS;
 }
 
+// Function to ignore any files or directory names that starts with a dot (`.`)
+// character.
+bool ignore (const char *path)
+{
+	char *fragment = strrchr(path, '/');
+	if (fragment == nullptr) {
+		return false;
+	}
+	if (*(fragment + 1) == '.') {
+		puts(path);
+		return true;
+	}
+	return false;
+}
+
 int walkdir(const char *path)
 {
 	DIR *directory = opendir(path);
@@ -84,9 +99,6 @@ int walkdir(const char *path)
 
 	while ((entry = readdir(directory)) != nullptr) {
 		char *current_entry = entry->d_name;
-		if ((strcmp(current_entry, ".") == 0) || (strcmp(current_entry, "..") == 0)) {
-			continue;
-		}
 		char *comb_path = (char *)malloc(1024);
 		if (comb_path) {
 			strcpy(comb_path, path);
@@ -95,7 +107,10 @@ int walkdir(const char *path)
 		strcat(comb_path, "/");
 		strcat(comb_path, entry->d_name);
 		current_entry = comb_path;
-
+		// Check here if it's a dot directory
+		if (ignore(current_entry)) {
+			continue;
+		}
 		if (is_directory(current_entry)) {
 			walkdir(current_entry);
 		} else {
