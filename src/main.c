@@ -82,7 +82,6 @@ bool ignore (const char *path)
 		return false;
 	}
 	if (*(fragment + 1) == '.') {
-		puts(path);
 		return true;
 	}
 	return false;
